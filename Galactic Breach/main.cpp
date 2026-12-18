@@ -4,14 +4,20 @@
 
 int main() {
 
+	const int screenHeight = 500;
+	const int screenWidth = 700;
+
 	SetTargetFPS(60);
 
 
-	InitWindow(600, 800, "GalacticBreach");
+	InitWindow(screenWidth, screenHeight, "GalacticBreach");
 
 	Texture2D player = LoadTexture("Assets/player_b_m.png");
 
 	Texture2D background = LoadTexture("Assets/BG.png");
+
+	int playerX = (screenWidth / 2) - (player.width / 2);
+		int playerY = (screenHeight / 2) - (player.height / 2);
 	while (!WindowShouldClose())
 	{
 		BeginDrawing();
@@ -19,7 +25,7 @@ int main() {
 		ClearBackground(BLACK);
 
 		DrawTexture(background, 0, 0, WHITE);
-		DrawTexture(player, 500, 400, WHITE);
+		DrawTexture(player, playerX, playerY, WHITE);
 
 
 		EndDrawing();
