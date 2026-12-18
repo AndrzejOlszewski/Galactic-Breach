@@ -1,6 +1,14 @@
 #include <raylib.h>
 
 int main() {
+
+	struct Bullet
+	{
+		float x;
+		float y;
+		bool activated;
+	};
+
 	const int screenHeight = 500;
 	const int screenWidth = 700;
 
@@ -13,18 +21,26 @@ int main() {
 	Texture2D playermoverightslightly = LoadTexture("Assets/player_b_r1.png");
 	Texture2D playermoverightfully = LoadTexture("Assets/player_b_r2.png");
 	Texture2D background = LoadTexture("Assets/BG.png");
+	Texture2D bullet = LoadTexture("Assets/vulcan_2.png");
+
+	const int MAXIUMUM_BULLETS = 50;
+	Bullet bullets[MAXIUMUM_BULLETS] = { 0 };
+	float bulletSpeed = 400.0f;
+	float fireTimer = 0.0f;
+	float fireRate = 0.15f; // Time in seconds between shots when holding Space
 
 	Texture2D ship = player;
 
 	// Start centered horizontally, near the bottom of the screen
 	float playerX = (screenWidth / 2.0f) - (player.width / 2.0f);
 	float playerY = screenHeight - player.height - 50.0f;
-	float speed = 250.0f;
+	float speed = 150.0f;
 	float timer = 0.0f;
 
 	while (!WindowShouldClose())
 	{
 		float dt = GetFrameTime();
+		fireTimer += dt;
 
 		// Up and down movement (W / S)
 		if (IsKeyDown(KEY_W)) playerY -= speed * dt;
@@ -52,15 +68,56 @@ int main() {
 		if (playerY < 0) playerY = 0;
 		if (playerY > screenHeight - ship.height) playerY = screenHeight - ship.height;
 
+		// Fire a bullet when holding Spacebar
+		if (IsKeyDown(KEY_SPACE) && fireTimer >= fireRate)
+		{
+			for (int i = 0; i < MAXIUMUM_BULLETS; i++)
+			{
+				if (!bullets[i].activated)
+				{
+					bullets[i].activated = true;
+					bullets[i].x = playerX + (ship.width / 2.0f) - (bullet.width / 2.0f);
+					bullets[i].y = playerY;
+					fireTimer = 0.0f;
+					break;
+				}
+			}
+		}
+
+		// Move active bullets upward
+		for (int i = 0; i < MAXIUMUM_BULLETS; i++)
+		{
+			if (bullets[i].activated)
+			{
+				bullets[i].y -= bulletSpeed * dt;
+
+				if (bullets[i].y < -bullet.height)
+				{
+					bullets[i].activated = false;
+				}
+			}
+		}
+
 		BeginDrawing();
 		ClearBackground(BLACK);
 
 		DrawTexture(background, 0, 0, WHITE);
+
+		// Draw active bullets
+		for (int i = 0; i < MAXIUMUM_BULLETS; i++)
+		{
+			if (bullets[i].activated)
+			{
+				DrawTexture(bullet, (int)bullets[i].x, (int)bullets[i].y, WHITE);
+			}
+		}
+
 		DrawTexture(ship, (int)playerX, (int)playerY, WHITE);
 
 		EndDrawing();
 	}
 
+	UnloadTexture(bullet);
 	UnloadTexture(background);
 	UnloadTexture(player);
 	UnloadTexture(playermovefullyleft);
