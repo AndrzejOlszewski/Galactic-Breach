@@ -1,9 +1,11 @@
 #include <raylib.h>
 
+
 int main() {
 
-
 	SetTargetFPS(60);
+
+
 	InitWindow(600, 800, "GalacticBreach");
 
 	while (!WindowShouldClose())
@@ -12,9 +14,9 @@ int main() {
 
 		ClearBackground(BLACK);
 
+
 		EndDrawing();
 	}
-	WindowShouldClose();
 
 
 
