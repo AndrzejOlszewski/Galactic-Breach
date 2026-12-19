@@ -32,7 +32,6 @@ int main() {
 	Texture2D enemyTex = LoadTexture("Assets/enemy_1_r_m.png");
 	Texture2D enemyBulletTex = LoadTexture("Assets/plasma_1.png");
 
-	// Fixed: renamed enemyBullets speed variable to enemyBulletSpeed
 	const int MAXIMIUM_ENEMY_BULLETS = 35;
 	Bullet enemyBullets[MAXIMIUM_ENEMY_BULLETS] = { 0 };
 	float enemyBulletSpeed = 220.0f;
@@ -68,7 +67,7 @@ int main() {
 	{
 		float dt = GetFrameTime();
 		fireTimer += dt;
-		enemyFiretimer += dt; // Fixed: counts up the enemy's firing timer
+		enemyFiretimer += dt;
 
 		// Up and down movement (W / S)
 		if (IsKeyDown(KEY_W)) playerY -= speed * dt;
@@ -165,7 +164,7 @@ int main() {
 			}
 		}
 
-		// Step 3: Move active enemy bullets downward & check collision with player
+		// Move active enemy bullets downward & check collision with player
 		Rectangle playerRec = { playerX, playerY, (float)ship.width, (float)ship.height };
 		for (int i = 0; i < MAXIMIUM_ENEMY_BULLETS; i++)
 		{
@@ -207,12 +206,12 @@ int main() {
 			}
 		}
 
-		// Step 4: Draw active enemy bullets
+		// Draw active enemy bullets rotated 180 degrees so the rounded head faces downward
 		for (int i = 0; i < MAXIMIUM_ENEMY_BULLETS; i++)
 		{
 			if (enemyBullets[i].activated)
 			{
-				DrawTexture(enemyBulletTex, (int)enemyBullets[i].x, (int)enemyBullets[i].y, WHITE);
+				DrawTextureEx(enemyBulletTex, { enemyBullets[i].x + enemyBulletTex.width, enemyBullets[i].y + enemyBulletTex.height }, 180.0f, 1.0f, WHITE);
 			}
 		}
 
@@ -222,7 +221,7 @@ int main() {
 			DrawTexture(ship, (int)playerX, (int)playerY, WHITE);
 		}
 
-		// Step 5: Draw health bar UI
+		// Draw health bar UI
 		DrawRectangle(15, 15, 150, 16, DARKGRAY);
 		DrawRectangle(15, 15, (int)(150 * (playerHP / MaxHP)), 16, (playerHP > 30.0f) ? GREEN : RED);
 		DrawRectangleLines(15, 15, 150, 16, WHITE);
